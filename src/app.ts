@@ -13,6 +13,8 @@ import { ReviewRouter } from "./routers/review.router";
 import TicketRouter from "./routers/ticket.router";
 import CouponRouter from "./routers/coupon.router";
 import PointRouter from "./routers/point.router";
+import { prisma } from "./config/prisma";
+
 
 const PORT: string = process.env.PORT || "8181";
 
@@ -43,6 +45,17 @@ class App {
     this.app.get("/", (req: Request, res: Response) => {
       res.status(200).send("<h1>Classbase API</h1>");
     });
+
+    this.app.get("/api/ping", async (req: Request, res: Response) => {
+      try {
+        await prisma.$queryRaw`SELECT 1`;
+        res.status(200).send("pong");
+      } catch (error) {
+        console.error("Ping failed:", error);
+        res.status(500).send("ping failed");
+      }
+    });
+
 
     // define route
     const authRouter: AuthRouter = new AuthRouter();
